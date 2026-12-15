@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Heart, Menu, Search, ShoppingBag, X, Phone, Languages } from "lucide-react";
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, X, Phone, Languages } from "lucide-react";
 import { InstagramIcon as Instagram } from "@/components/icons";
 import { useStore } from "./store-provider";
 import { setLang } from "@/app/actions/lang";
@@ -48,7 +48,22 @@ export function Header({
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen && !searchOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen, searchOpen]);
 
   const toggleLang = () =>
     startTransition(async () => {
@@ -69,17 +84,17 @@ export function Header({
     <>
       {announcement && (
         <div className="overflow-hidden bg-ink text-cream">
-          <div className="container-x flex h-9 items-center justify-center text-center text-[12px] font-medium tracking-wide">
+          <div className="container-x flex min-h-9 items-center justify-center py-2 text-center text-[11.5px] font-medium uppercase tracking-[0.14em] text-cream/90">
             {announcement}
           </div>
         </div>
       )}
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled ? "bg-cream/90 shadow-[0_1px_0_rgb(31_27_23/0.08)] backdrop-blur-lg" : "bg-cream"
+          scrolled ? "bg-cream/85 shadow-[0_1px_0_rgb(31_27_23/0.08),0_8px_30px_rgb(31_27_23/0.04)] backdrop-blur-xl" : "bg-cream"
         }`}
       >
-        <div className="container-x flex h-16 items-center gap-4 md:h-20">
+        <div className={`container-x flex items-center gap-4 transition-[height] duration-300 ${scrolled ? "h-16" : "h-16 md:h-20"}`}>
           <button
             onClick={() => setMenuOpen(true)}
             className="-ms-2 grid size-10 place-items-center rounded-full hover:bg-linen lg:hidden"
@@ -100,20 +115,30 @@ export function Header({
           </Link>
 
           <nav className="ms-8 hidden items-center gap-1 lg:flex">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition hover:bg-linen ${
-                  pathname === l.href ? "text-clay" : "text-ink"
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
+            {links.map((l) => {
+              const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative px-3.5 py-2 text-sm font-medium transition hover:text-clay ${active ? "text-ink" : "text-ink-soft"}`}
+                >
+                  {l.label}
+                  <span
+                    className={`absolute inset-x-3.5 -bottom-0.5 h-px origin-left bg-clay transition-transform duration-300 rtl:origin-right ${
+                      active ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
             <div className="group relative">
-              <button className="rounded-full px-4 py-2 text-sm font-medium hover:bg-linen">{dict.categories}</button>
-              <div className="invisible absolute start-0 top-full z-50 w-64 translate-y-2 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <button aria-haspopup="true" className="flex items-center gap-1 px-3.5 py-2 text-sm font-medium text-ink-soft transition hover:text-clay">
+                {dict.categories}
+                <ChevronDown className="size-3.5 transition group-hover:rotate-180 group-focus-within:rotate-180" />
+              </button>
+              <div className="invisible absolute start-0 top-full z-50 w-64 translate-y-2 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                 <div className="rounded-2xl border border-ink/5 bg-white p-2 shadow-xl shadow-ink/5">
                   {categories.map((c) => (
                     <Link
@@ -181,9 +206,13 @@ export function Header({
                 name="q"
                 autoFocus
                 placeholder={dict.searchPlaceholder}
+                aria-label={dict.search}
                 className="w-full bg-transparent py-2 text-lg outline-none placeholder:text-stone"
               />
-              <button className="btn btn-primary py-2.5">{dict.search}</button>
+              <button type="button" onClick={() => setSearchOpen(false)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-linen sm:hidden" aria-label={dict.close}>
+                <X className="size-5" />
+              </button>
+              <button className="btn btn-primary hidden py-2.5 sm:inline-flex">{dict.search}</button>
             </form>
           </div>
         )}
@@ -193,6 +222,9 @@ export function Header({
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
           <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={dict.menu}
             className={`absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col bg-cream shadow-2xl ${
               lang === "ar" ? "animate-slide-in" : "animate-slide-in-rtl"
             }`}

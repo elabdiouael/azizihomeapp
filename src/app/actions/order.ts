@@ -129,10 +129,17 @@ export async function placeOrder(input: OrderInputType): Promise<PlaceOrderResul
       );
       await tx.insert(schema.orderEvents).values({ orderId: order.id, status: "new" });
       if (couponCode) {
-        await tx
+        // conditional increment so concurrent orders can't exceed maxUses
+        const res = await tx
           .update(schema.coupons)
           .set({ usedCount: sql`${schema.coupons.usedCount} + 1` })
-          .where(eq(schema.coupons.code, couponCode));
+          .where(
+            and(
+              eq(schema.coupons.code, couponCode),
+              sql`(${schema.coupons.maxUses} is null or ${schema.coupons.usedCount} < ${schema.coupons.maxUses})`,
+            ),
+          );
+        if (res.rowsAffected !== 1) throw new Error("COUPON");
       }
       return num;
     });
@@ -140,6 +147,8 @@ export async function placeOrder(input: OrderInputType): Promise<PlaceOrderResul
   } catch (e) {
     if (e instanceof Error && e.message === "STOCK")
       return { ok: false, error: "Un article vient d'être vendu. Merci de vérifier votre panier." };
+    if (e instanceof Error && e.message === "COUPON")
+      return { ok: false, error: "Code promo épuisé", field: "couponCode" };
     console.error(e);
     return { ok: false, error: "Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp." };
   }

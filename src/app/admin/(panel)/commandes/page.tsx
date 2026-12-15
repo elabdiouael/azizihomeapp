@@ -56,7 +56,27 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
         {rows.length === 0 ? (
           <Empty>Aucune commande trouvée.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-stone-100 md:hidden">
+            {rows.map(({ order: o, items }) => (
+              <li key={o.id}>
+                <Link href={`/admin/commandes/${o.id}`} className="block px-4 py-3.5 active:bg-stone-50">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-semibold">{o.number}</p>
+                    <StatusBadge status={o.status} />
+                  </div>
+                  <div className="mt-1.5 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{o.customerName} · <span className="font-normal text-stone">{o.city}</span></p>
+                      <p className="text-xs text-stone">{formatDate(o.createdAt, true)} · {items} art.</p>
+                    </div>
+                    <p className="shrink-0 font-semibold tabular-nums">{formatPrice(o.total)}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-sm">
               <thead className="bg-stone-50 text-left text-xs uppercase tracking-wider text-stone">
                 <tr>
@@ -90,6 +110,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
       {pages > 1 && (

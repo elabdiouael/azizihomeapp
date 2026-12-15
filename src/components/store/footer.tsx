@@ -16,9 +16,9 @@ export function Footer({
   categories: { slug: string; name: string; nameAr: string | null }[];
 }) {
   return (
-    <footer className="mt-24 bg-ink text-cream/80">
-      <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
-        <div>
+    <footer className="relative mt-24 overflow-hidden rounded-t-[2rem] bg-ink text-cream/75 md:mt-32 md:rounded-t-[3rem]">
+      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-12 pb-12 pt-16 md:pt-20 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div className="col-span-2 lg:col-span-1">
           <p className="font-display text-3xl font-semibold text-cream" dir="ltr">{s.storeName}</p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">{dict.footerAbout}</p>
           <div className="mt-6 flex gap-2">
@@ -45,7 +45,7 @@ export function Footer({
           <ul className="space-y-2.5 text-sm">
             {categories.slice(0, 7).map((c) => (
               <li key={c.slug}>
-                <Link href={`/boutique?cat=${c.slug}`} className="hover:text-white">
+                <Link href={`/boutique?cat=${c.slug}`} className="link-underline hover:text-white">
                   {lang === "ar" && c.nameAr ? c.nameAr : c.name}
                 </Link>
               </li>
@@ -56,14 +56,14 @@ export function Footer({
         <div>
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-cream">{dict.help}</p>
           <ul className="space-y-2.5 text-sm">
-            <li><Link href="/suivi" className="hover:text-white">{dict.track}</Link></li>
-            <li><Link href="/contact" className="hover:text-white">{dict.contact}</Link></li>
-            <li><Link href="/a-propos" className="hover:text-white">{dict.about}</Link></li>
-            <li><Link href="/favoris" className="hover:text-white">{dict.wishlist}</Link></li>
+            <li><Link href="/suivi" className="link-underline hover:text-white">{dict.track}</Link></li>
+            <li><Link href="/contact" className="link-underline hover:text-white">{dict.contact}</Link></li>
+            <li><Link href="/a-propos" className="link-underline hover:text-white">{dict.about}</Link></li>
+            <li><Link href="/favoris" className="link-underline hover:text-white">{dict.wishlist}</Link></li>
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-cream">{dict.contact}</p>
           <ul className="space-y-3 text-sm">
             {s.address && (
@@ -81,7 +81,12 @@ export function Footer({
           </ul>
         </div>
       </div>
-      <div className="border-t border-cream/10">
+      <div aria-hidden className="container-x select-none overflow-hidden">
+        <p className="translate-y-[18%] whitespace-nowrap text-center font-display text-[19vw] font-medium leading-[0.8] tracking-tight text-cream/[0.06] xl:text-[15rem]" dir="ltr">
+          {s.storeName}
+        </p>
+      </div>
+      <div className="relative border-t border-cream/10 bg-ink">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-6 text-xs text-cream/50 sm:flex-row">
           <p>© {new Date().getFullYear()} {s.storeName}. {dict.rights}</p>
           <p>{dict.cod} · {dict.benefitDelivery}</p>

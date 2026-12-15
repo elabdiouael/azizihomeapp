@@ -61,6 +61,7 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
   const [color, setColor] = useState(product.colors[0] ?? null);
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const [copied, setCopied] = useState(false);
   const name = lang === "ar" && product.nameAr ? product.nameAr : product.name;
   const off = discountPercent(product.price, product.compareAtPrice);
   const soldOut = product.stock <= 0;
@@ -85,7 +86,7 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
   };
 
   const onBuyNow = () => {
-    add(line);
+    add(line, { open: false });
     router.push("/commande");
   };
 
@@ -101,7 +102,11 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
         await navigator.share({ title: name, url });
       } catch {}
     } else {
-      await navigator.clipboard.writeText(url);
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      } catch {}
     }
   };
 
@@ -148,9 +153,9 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
       )}
 
       {!soldOut && (
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-8 flex gap-3">
           <QtyControl size="lg" value={qty} max={product.stock} onChange={(v) => setQty(Math.max(1, Math.min(v, product.stock)))} />
-          <button onClick={onAdd} className="btn btn-outline h-12 flex-1 py-0">
+          <button onClick={onAdd} className="btn btn-outline h-12 min-w-0 flex-1 px-4 py-0">
             {justAdded ? (
               <>
                 <Check className="size-4" /> {dict.added}
@@ -163,7 +168,7 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
             onClick={() => toggleWish(product.id)}
             aria-label={dict.wishlist}
             aria-pressed={wished}
-            className="grid size-12 place-items-center rounded-full border border-ink/15 bg-white transition hover:border-ink"
+            className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white transition hover:border-ink active:scale-95"
           >
             <Heart className={`size-5 ${wished ? "fill-clay text-clay" : ""}`} />
           </button>
@@ -181,14 +186,14 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
         </button>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-3 text-sm">
-        <div className="flex items-center gap-3 rounded-2xl bg-white/70 p-4">
-          <Truck className="size-5 shrink-0 text-clay" />
-          <span>{dict.benefitDelivery}</span>
+      <div className="mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-ink/8 bg-white/60 text-[13px] leading-snug">
+        <div className="flex items-center gap-3 p-4">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linen text-clay"><Truck className="size-4" /></span>
+          <span className="font-medium">{dict.benefitDelivery}</span>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-white/70 p-4">
-          <HandCoins className="size-5 shrink-0 text-clay" />
-          <span>{dict.cod}</span>
+        <div className="flex items-center gap-3 border-s border-ink/8 p-4">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linen text-clay"><HandCoins className="size-4" /></span>
+          <span className="font-medium">{dict.cod}</span>
         </div>
       </div>
 
@@ -229,17 +234,18 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) {
         )}
       </div>
       <button onClick={share} className="mt-5 inline-flex items-center gap-2 text-sm text-stone hover:text-ink">
-        <Share2 className="size-4" /> {dict.share}
+        {copied ? <Check className="size-4 text-olive" /> : <Share2 className="size-4" />}
+        {copied ? (lang === "ar" ? "تم نسخ الرابط" : "Lien copié") : dict.share}
       </button>
 
       {/* Mobile sticky buy bar */}
       {!soldOut && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-ink/10 bg-cream/95 p-3 pe-20 backdrop-blur md:hidden">
+        <div className="buy-bar fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-ink/10 bg-cream/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(31_27_23/0.06)] backdrop-blur md:hidden">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-stone">{name}</p>
-            <p className="font-semibold">{formatPrice(product.price, lang)}</p>
+            <p className="whitespace-nowrap font-semibold tabular-nums">{formatPrice(product.price * qty, lang)}</p>
           </div>
-          <button onClick={onBuyNow} className="btn btn-clay py-3">{dict.buyNow}</button>
+          <button onClick={onBuyNow} className="btn btn-clay shrink-0 px-6 py-3">{dict.buyNow}</button>
         </div>
       )}
     </div>

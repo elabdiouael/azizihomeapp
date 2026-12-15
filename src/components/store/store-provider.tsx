@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Dict, Lang } from "@/lib/i18n";
 
 export type CartItem = {
@@ -29,7 +30,7 @@ type Ctx = {
   items: CartItem[];
   count: number;
   subtotal: number;
-  add: (item: CartItem) => void;
+  add: (item: CartItem, opts?: { open?: boolean }) => void;
   setQty: (id: number, color: string | null | undefined, qty: number) => void;
   remove: (id: number, color: string | null | undefined) => void;
   clear: () => void;
@@ -82,7 +83,7 @@ export function StoreProvider({
     if (hydrated) localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
   }, [wishlist, hydrated]);
 
-  const add = useCallback((item: CartItem) => {
+  const add = useCallback((item: CartItem, opts?: { open?: boolean }) => {
     setItems((prev) => {
       const existing = prev.find((p) => sameLine(p, item.id, item.color));
       if (existing) {
@@ -94,8 +95,15 @@ export function StoreProvider({
       }
       return [...prev, { ...item, qty: Math.min(item.qty, Math.max(item.stock, 1)) }];
     });
-    setCartOpen(true);
+    if (opts?.open !== false) setCartOpen(true);
   }, []);
+
+  // close the drawer whenever the route changes (e.g. "buy now" → /commande)
+  const pathname = usePathname();
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync UI with navigation
+    setCartOpen(false);
+  }, [pathname]);
 
   const setQty = useCallback((id: number, color: string | null | undefined, qty: number) => {
     setItems((prev) =>
