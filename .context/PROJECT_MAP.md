@@ -1,5 +1,5 @@
 # Project: azizihomeapp
-_llm_extractor v3.0 · 2026-12-15 17:51 · 44 files · ~13,769 tokens_
+_llm_extractor v3.0 · 2026-12-15 18:18 · 44 files · ~13,794 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
@@ -572,7 +572,7 @@ export function OrderSummaryCard({
 "use client";
 
 import Link from "next/link";
-import { Heart, Plus } from "lucide-react";
+import { Heart, Plus, ShoppingBag } from "lucide-react";
 import { SmartImage } from "@/components/smart-image";
 import { useStore } from "./store-provider";
 import { discountPercent, formatPrice } from "@/lib/format";
@@ -624,6 +624,7 @@ export function ProductBuyBox({ product }: { product: DetailProduct }) { … }
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Dict, Lang } from "@/lib/i18n";
 
 export type CartItem = {
@@ -652,7 +653,7 @@ type Ctx = {
   items: CartItem[];
   count: number;
   subtotal: number;
-  add: (item: CartItem) => void;
+  add: (item: CartItem, opts?: { open?: boolean }) => void;
   setQty: (id: number, color: string | null | undefined, qty: number) => void;
   remove: (id: number, color: string | null | undefined) => void;
   clear: () => void;
