@@ -1,5 +1,5 @@
-# Project: azizihome-claude-clever-davinci-yzfsup
-_llm_extractor v3.0 · 2026-12-15 18:50 · 44 files · ~13,777 tokens_
+# Project: azizihomeapp
+_llm_extractor v3.0 · 2026-12-15 17:51 · 44 files · ~13,769 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
@@ -15,7 +15,7 @@ _llm_extractor v3.0 · 2026-12-15 18:50 · 44 files · ~13,777 tokens_
 
 ## Structure
 ```
-azizihome-claude-clever-davinci-yzfsup/
+azizihomeapp/
   .github/workflows/ (1 files omitted)
   drizzle/ (3 files omitted)
   scripts/ (1 files omitted)
